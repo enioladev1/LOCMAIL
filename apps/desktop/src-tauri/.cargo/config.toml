@@ -1,0 +1,4 @@
+# Keep desktop build output under the repository's `target/` directory, apart
+# from the engine's, so that the bundled sidecar can never overwrite it.
+[build]
+target-dir = "../../../target/desktop"

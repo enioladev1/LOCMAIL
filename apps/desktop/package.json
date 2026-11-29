@@ -1,0 +1,22 @@
+{
+  "name": "@locmail/desktop",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT OR Apache-2.0",
+  "packageManager": "pnpm@11.22.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "sidecar": "node scripts/prepare-sidecar.mjs",
+    "before-dev": "node scripts/prepare-sidecar.mjs && pnpm --dir ../dashboard dev",
+    "before-build": "pnpm --dir ../dashboard build && node scripts/prepare-sidecar.mjs --release"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

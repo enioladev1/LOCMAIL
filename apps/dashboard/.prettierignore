@@ -1,0 +1,4 @@
+dist
+src/lib/api/schema.d.ts
+src/components/ui
+src/hooks/use-mobile.ts

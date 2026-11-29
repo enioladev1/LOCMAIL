@@ -1,0 +1,45 @@
+[package]
+name = "locmail-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+default-run = "locmail"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "locmail"
+path = "src/bin/locmail.rs"
+
+# The background daemon. Identical to `locmail serve`, but built without a console
+# window on Windows so that it can start silently at sign-in.
+[[bin]]
+name = "locmaild"
+path = "src/bin/locmaild.rs"
+
+[dependencies]
+anyhow.workspace = true
+locmail-core.workspace = true
+locmail-http.workspace = true
+locmail-local = { workspace = true, features = ["client"] }
+locmail-smtp.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["process"] }
+tokio-util.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[target.'cfg(any(target_os = "linux", target_os = "windows"))'.dependencies]
+notify-rust = "4.19"
+
+[dev-dependencies]
+tempfile.workspace = true

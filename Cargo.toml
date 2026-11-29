@@ -1,0 +1,97 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/locmail-local",
+    "crates/locmail-core",
+    "crates/locmail-smtp",
+    "crates/locmail-http",
+    "crates/locmail-engine",
+]
+# The desktop shell is its own workspace so that building the engine never
+# requires the Tauri toolchain or platform webview libraries.
+exclude = ["apps/desktop/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+authors = ["LOC MAIL contributors"]
+publish = false
+
+[workspace.dependencies]
+locmail-local = { path = "crates/locmail-local" }
+locmail-core = { path = "crates/locmail-core" }
+locmail-smtp = { path = "crates/locmail-smtp" }
+locmail-http = { path = "crates/locmail-http" }
+
+ammonia = "4.2"
+anyhow = "1.0"
+axum = { version = "0.8", features = ["ws", "macros"] }
+base64 = "0.23"
+chacha20poly1305 = "0.11"
+clap = { version = "4.6", features = ["derive", "env"] }
+dirs = "7.0"
+futures-util = { version = "0.3", default-features = false, features = ["std", "sink"] }
+getrandom = "0.4"
+hmac = "0.13"
+hyper = { version = "1.13", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio", "server", "service", "http1"] }
+mail-parser = { version = "1.0", features = ["full_encoding"] }
+mime_guess = "2.0"
+percent-encoding = "2.3"
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+rust-embed = "8.14"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite-bundled", "migrate", "macros", "uuid"] }
+subtle = "2.6"
+tempfile = "3.27"
+thiserror = "2.0"
+time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "net", "io-util", "sync", "time", "fs", "signal"] }
+tokio-util = { version = "0.7", features = ["io", "rt"] }
+toml = "1.2"
+tower = { version = "0.5", features = ["util", "limit"] }
+tower-http = { version = "0.7", features = ["timeout", "limit", "set-header", "catch-panic"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+utoipa = { version = "6.0", features = ["uuid", "time"] }
+utoipa-axum = "0.3"
+uuid = { version = "1.29", features = ["v7", "serde"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+dbg_macro = "warn"
+todo = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+await_holding_lock = "warn"
+
+[profile.dev]
+# Line tables keep backtraces useful at a fraction of the disk cost.
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true
+
+# SQLite and the MIME parser are far too slow to test against unoptimised.
+[profile.dev.package.libsqlite3-sys]
+opt-level = 3
+
+[profile.dev.package.mail-parser]
+opt-level = 3

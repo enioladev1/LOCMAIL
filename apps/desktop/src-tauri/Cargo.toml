@@ -1,0 +1,59 @@
+[package]
+name = "locmail-desktop"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+authors = ["LOC MAIL contributors"]
+description = "LOC MAIL desktop application"
+publish = false
+
+# A separate workspace: building the engine never requires the Tauri toolchain.
+[workspace]
+
+[lib]
+name = "locmail_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+locmail-local = { path = "../../../crates/locmail-local", features = ["client"] }
+futures-util = { version = "0.3", default-features = false, features = ["std", "sink"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tauri = { version = "2.13", features = ["tray-icon"] }
+tauri-plugin-autostart = "2.7"
+tauri-plugin-notification = "2.8"
+tauri-plugin-opener = "2.7"
+tauri-plugin-single-instance = "2.5"
+thiserror = "2.0"
+tokio = { version = "1.54", features = ["sync", "time", "macros"] }
+tokio-tungstenite = "0.30"
+url = "2.5"
+
+[dev-dependencies]
+tempfile = "3.27"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true
+panic = "unwind"

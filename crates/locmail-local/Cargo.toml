@@ -1,0 +1,33 @@
+[package]
+name = "locmail-local"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# HTTP client used by the CLI and the desktop shell to talk to a running engine.
+client = ["dep:reqwest"]
+
+[dependencies]
+base64.workspace = true
+dirs.workspace = true
+getrandom.workspace = true
+hmac.workspace = true
+reqwest = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt"] }

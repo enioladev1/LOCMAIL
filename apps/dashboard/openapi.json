@@ -1,0 +1,2253 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LOC MAIL engine API",
+    "description": "Local API of the LOC MAIL capture engine. Every POST, PUT, PATCH and DELETE request under /api needs an `X-LocMail-Client` header with any value.",
+    "contact": {
+      "name": "LOC MAIL contributors"
+    },
+    "license": {
+      "name": "MIT OR Apache-2.0"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/emails": {
+      "get": {
+        "tags": [
+          "emails"
+        ],
+        "operationId": "list_emails",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Words to find in the subject, addresses or body.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sender",
+            "in": "query",
+            "description": "Substring of the sender's name or address.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recipient",
+            "in": "query",
+            "description": "Substring of any recipient's name or address.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "receivedAfter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "receivedBefore",
+            "in": "query",
+            "description": "Exclusive upper bound.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "hasAttachments",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "unread",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "receivedAt",
+                "subject",
+                "sender",
+                "size"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Starts at 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/emails/delete": {
+      "post": {
+        "tags": [
+          "emails"
+        ],
+        "operationId": "delete_emails",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDelete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Affected"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/emails/{emailId}": {
+      "get": {
+        "tags": [
+          "emails"
+        ],
+        "operationId": "email",
+        "parameters": [
+          {
+            "name": "emailId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "emails"
+        ],
+        "operationId": "delete_email",
+        "parameters": [
+          {
+            "name": "emailId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "emails"
+        ],
+        "operationId": "update_email",
+        "parameters": [
+          {
+            "name": "emailId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/emails/{emailId}/raw": {
+      "get": {
+        "tags": [
+          "emails"
+        ],
+        "summary": "The beginning of the raw message source.",
+        "operationId": "raw_source",
+        "parameters": [
+          {
+            "name": "emailId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RawSource"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Upgrades to a WebSocket that streams engine events.",
+        "operationId": "events",
+        "responses": {
+          "101": {
+            "description": "Switching to the WebSocket protocol"
+          },
+          "403": {
+            "description": "The origin is not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Liveness probe.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/overview": {
+      "get": {
+        "tags": [
+          "overview"
+        ],
+        "operationId": "overview",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "description": "Days of activity to include, between 1 and 90.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "operationId": "list_projects",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Creates a project and generates its SMTP credentials.",
+        "operationId": "create_project",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectDetails"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectView"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "operationId": "project",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectView"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "operationId": "update_project",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectDetails"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectView"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Deletes the project with its credentials, messages and attachments.",
+        "operationId": "delete_project",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/attachments": {
+      "delete": {
+        "tags": [
+          "projects"
+        ],
+        "operationId": "clear_project_attachments",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Affected"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/credentials/rotate": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Issues new SMTP credentials and revokes the old ones immediately.",
+        "operationId": "rotate_credentials",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectView"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/emails": {
+      "delete": {
+        "tags": [
+          "projects"
+        ],
+        "operationId": "clear_project_emails",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Affected"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/settings": {
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "operationId": "update_project_settings",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectView"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "operationId": "settings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "operationId": "update_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Settings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/notifications/test": {
+      "post": {
+        "tags": [
+          "settings"
+        ],
+        "operationId": "test_notification",
+        "responses": {
+          "204": {}
+        }
+      }
+    },
+    "/api/v1/storage": {
+      "get": {
+        "tags": [
+          "storage"
+        ],
+        "operationId": "storage_report",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/attachments": {
+      "delete": {
+        "tags": [
+          "storage"
+        ],
+        "summary": "Removes all attachment data while keeping the messages.",
+        "operationId": "clear_attachments",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Affected"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/cleanup": {
+      "post": {
+        "tags": [
+          "storage"
+        ],
+        "summary": "Deletes expired messages and orphaned files now.",
+        "operationId": "clean_up",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/emails": {
+      "delete": {
+        "tags": [
+          "storage"
+        ],
+        "summary": "Deletes every captured message in every project.",
+        "operationId": "clear_emails",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Affected"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "operationId": "system_info",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/challenge": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Proves that this engine holds the local control key, without revealing it.\nNative clients check this before sending the key.",
+        "operationId": "challenge",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChallengeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/shutdown": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Stops the engine gracefully. Reserved for programs holding the control key.",
+        "operationId": "shutdown",
+        "responses": {
+          "202": {},
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "controlKey": []
+          }
+        ]
+      }
+    },
+    "/content/emails/{emailId}/attachments/{attachmentId}": {
+      "get": {
+        "tags": [
+          "content"
+        ],
+        "summary": "Downloads one attachment.",
+        "operationId": "download_attachment",
+        "parameters": [
+          {
+            "name": "emailId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/content/emails/{emailId}/preview": {
+      "get": {
+        "tags": [
+          "content"
+        ],
+        "summary": "The message's sanitised HTML, for display in a sandboxed frame.",
+        "operationId": "preview",
+        "parameters": [
+          {
+            "name": "emailId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "remote",
+            "in": "query",
+            "description": "Load images from remote servers, which tells them the message was opened.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/content/emails/{emailId}/raw": {
+      "get": {
+        "tags": [
+          "content"
+        ],
+        "summary": "Downloads the complete `.eml` source.",
+        "operationId": "download_raw",
+        "parameters": [
+          {
+            "name": "emailId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActivityPoint": {
+        "type": "object",
+        "description": "Messages received during one UTC hour. Clients group these into local days.",
+        "required": [
+          "hourStart",
+          "count",
+          "bytes"
+        ],
+        "properties": {
+          "bytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "hourStart": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        }
+      },
+      "Affected": {
+        "type": "object",
+        "required": [
+          "emails"
+        ],
+        "properties": {
+          "emails": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of messages changed by the operation.",
+            "minimum": 0
+          }
+        }
+      },
+      "Attachment": {
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "contentType",
+          "isInline",
+          "size"
+        ],
+        "properties": {
+          "contentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isInline": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "BulkDelete": {
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChallengeRequest": {
+        "type": "object",
+        "required": [
+          "nonce"
+        ],
+        "properties": {
+          "nonce": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChallengeResponse": {
+        "type": "object",
+        "required": [
+          "proof",
+          "instanceId"
+        ],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "proof": {
+            "type": "string"
+          }
+        }
+      },
+      "EmailDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EmailSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "envelopeFrom",
+              "recipients",
+              "replyTo",
+              "headers",
+              "textTruncated",
+              "hasText",
+              "hasHtml",
+              "hasRemoteContent",
+              "attachments",
+              "attachmentsCleared"
+            ],
+            "properties": {
+              "attachments": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Attachment"
+                }
+              },
+              "attachmentsCleared": {
+                "type": "boolean",
+                "description": "Attachment data has been cleared from this message."
+              },
+              "envelopeFrom": {
+                "type": "string"
+              },
+              "hasHtml": {
+                "type": "boolean"
+              },
+              "hasRemoteContent": {
+                "type": "boolean",
+                "description": "The HTML refers to images or styles on remote servers."
+              },
+              "hasText": {
+                "type": "boolean",
+                "description": "Whether the message has a real plain-text part."
+              },
+              "headers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Header"
+                }
+              },
+              "messageId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recipients": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EmailRecipient"
+                }
+              },
+              "replyTo": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Mailbox"
+                }
+              },
+              "sentAt": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Timestamp",
+                    "description": "The `Date` header, if present and valid."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "textBody": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Plain-text view; converted from HTML when there is no text part."
+              },
+              "textTruncated": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "EmailPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailSummary"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "EmailRecipient": {
+        "type": "object",
+        "required": [
+          "kind",
+          "address",
+          "inEnvelope"
+        ],
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "inEnvelope": {
+            "type": "boolean",
+            "description": "False for a header recipient that was not given in `RCPT TO`."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RecipientKind"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "EmailSummary": {
+        "type": "object",
+        "description": "A row of the inbox list: no bodies, no headers, no joins on large tables.",
+        "required": [
+          "id",
+          "projectId",
+          "projectName",
+          "subject",
+          "fromAddress",
+          "toSummary",
+          "preview",
+          "receivedAt",
+          "size",
+          "attachmentCount",
+          "isRead"
+        ],
+        "properties": {
+          "attachmentCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fromAddress": {
+            "type": "string"
+          },
+          "fromName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isRead": {
+            "type": "boolean"
+          },
+          "preview": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Size of the raw message in bytes."
+          },
+          "subject": {
+            "type": "string"
+          },
+          "toSummary": {
+            "type": "string",
+            "description": "Recipient addresses joined with commas, `To` first."
+          }
+        }
+      },
+      "EmailUpdate": {
+        "type": "object",
+        "required": [
+          "isRead"
+        ],
+        "properties": {
+          "isRead": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EngineOwner": {
+        "type": "string",
+        "enum": [
+          "cli",
+          "service",
+          "desktop"
+        ]
+      },
+      "ErrorBody": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        }
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable, machine-readable identifier."
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Event": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "A message was accepted over SMTP and durably stored.",
+            "required": [
+              "email",
+              "type"
+            ],
+            "properties": {
+              "email": {
+                "$ref": "#/components/schemas/EmailSummary"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "emailReceived"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Messages were deleted, expired, stripped or marked read. `projectId`\nis `null` when several projects may be affected.",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "projectId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "emailsChanged"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "A project was created, edited or removed, or its credentials rotated.",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "projectsChanged"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "settingsChanged"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "A user-facing notification, already filtered by the privacy settings.",
+            "required": [
+              "notification",
+              "type"
+            ],
+            "properties": {
+              "notification": {
+                "$ref": "#/components/schemas/Notification"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "notification"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "GeneralSettings": {
+        "type": "object",
+        "required": [
+          "retentionDays"
+        ],
+        "properties": {
+          "retentionDays": {
+            "$ref": "#/components/schemas/Retention",
+            "description": "Applies to every project without its own retention period."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Header": {
+        "type": "object",
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "Mailbox": {
+        "type": "object",
+        "required": [
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "MaintenanceReport": {
+        "type": "object",
+        "required": [
+          "expiredEmails",
+          "strippedEmails",
+          "removedOrphans"
+        ],
+        "properties": {
+          "expiredEmails": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "removedOrphans": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "strippedEmails": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "body",
+          "sound",
+          "desktop",
+          "count"
+        ],
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many messages it stands for.",
+            "minimum": 0
+          },
+          "desktop": {
+            "type": "boolean",
+            "description": "Whether native desktop notifications are enabled."
+          },
+          "emailId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The message to open, when the notification is about exactly one."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sound": {
+            "type": "boolean",
+            "description": "Whether the user wants a sound with it."
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "NotificationSettings": {
+        "type": "object",
+        "required": [
+          "desktopEnabled",
+          "soundEnabled",
+          "showSender",
+          "showSubject",
+          "showPreview"
+        ],
+        "properties": {
+          "desktopEnabled": {
+            "type": "boolean"
+          },
+          "showPreview": {
+            "type": "boolean",
+            "description": "Include the beginning of the message body."
+          },
+          "showSender": {
+            "type": "boolean"
+          },
+          "showSubject": {
+            "type": "boolean"
+          },
+          "soundEnabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Overview": {
+        "type": "object",
+        "required": [
+          "totalReceived",
+          "unreadCount",
+          "projectCount",
+          "storage",
+          "activity",
+          "recent"
+        ],
+        "properties": {
+          "activity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityPoint"
+            }
+          },
+          "projectCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmailSummary"
+            }
+          },
+          "storage": {
+            "$ref": "#/components/schemas/StorageReport"
+          },
+          "totalReceived": {
+            "type": "integer",
+            "format": "int64",
+            "description": "All messages ever received by the current projects, including expired ones."
+          },
+          "unreadCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Project": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "createdAt",
+          "updatedAt",
+          "smtpUsername",
+          "credentialCreatedAt",
+          "settings",
+          "usage"
+        ],
+        "properties": {
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "credentialCreatedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "credentialLastUsedAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp",
+                "description": "When a message was last accepted with the current credential."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ProjectSettings"
+          },
+          "smtpPassword": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Secret",
+                "description": "`null` only if it cannot be decrypted because `secrets.key` was lost or\nreplaced. Rotating the credentials fixes that."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "smtpUsername": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ProjectUsage"
+          }
+        }
+      },
+      "ProjectDetails": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectSettings": {
+        "type": "object",
+        "required": [
+          "smtpEnabled"
+        ],
+        "properties": {
+          "retentionDays": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Retention",
+                "description": "`null` inherits the global retention period."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "smtpEnabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectStorage": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "name",
+          "emailCount",
+          "attachmentCount",
+          "contentBytes",
+          "attachmentBytes",
+          "effectiveRetention"
+        ],
+        "properties": {
+          "attachmentBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "attachmentCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "contentBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "effectiveRetention": {
+            "$ref": "#/components/schemas/Retention"
+          },
+          "emailCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "retentionOverride": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Retention",
+                "description": "`null` when the project inherits the global period."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ProjectUsage": {
+        "type": "object",
+        "required": [
+          "emailCount",
+          "unreadCount",
+          "attachmentCount",
+          "contentBytes",
+          "attachmentBytes"
+        ],
+        "properties": {
+          "attachmentBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Size of the extracted attachment files."
+          },
+          "attachmentCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "contentBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Size of the raw messages on disk."
+          },
+          "emailCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lastEmailAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unreadCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ProjectView": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Project"
+          },
+          {
+            "type": "object",
+            "required": [
+              "smtpHost",
+              "smtpPort"
+            ],
+            "properties": {
+              "smtpHost": {
+                "type": "string"
+              },
+              "smtpPort": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              }
+            }
+          }
+        ],
+        "description": "A project and the SMTP server its applications connect to."
+      },
+      "RawSource": {
+        "type": "object",
+        "required": [
+          "content",
+          "truncated",
+          "size"
+        ],
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RecipientKind": {
+        "type": "string",
+        "enum": [
+          "to",
+          "cc",
+          "bcc"
+        ]
+      },
+      "Retention": {
+        "type": "integer",
+        "format": "int32",
+        "description": "Days to keep messages: 0 (never expire), 1, 3, 7, 14 or 30",
+        "minimum": 0
+      },
+      "Secret": {
+        "type": "string",
+        "description": "A value that the owner may see but that must never end up in a log."
+      },
+      "Settings": {
+        "type": "object",
+        "required": [
+          "general",
+          "notifications"
+        ],
+        "properties": {
+          "general": {
+            "$ref": "#/components/schemas/GeneralSettings"
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/NotificationSettings"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StorageReport": {
+        "type": "object",
+        "required": [
+          "emailCount",
+          "attachmentCount",
+          "contentBytes",
+          "attachmentBytes",
+          "databaseBytes",
+          "backupBytes",
+          "totalBytes",
+          "dataDirectory",
+          "projects"
+        ],
+        "properties": {
+          "attachmentBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Extracted attachment files."
+          },
+          "attachmentCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "backupBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Pre-upgrade database snapshots.",
+            "minimum": 0
+          },
+          "contentBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Raw message sources."
+          },
+          "dataDirectory": {
+            "type": "string"
+          },
+          "databaseBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The SQLite database including its write-ahead log.",
+            "minimum": 0
+          },
+          "emailCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectStorage"
+            }
+          },
+          "totalBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Everything LOC MAIL occupies on disk.",
+            "minimum": 0
+          }
+        }
+      },
+      "SystemInfo": {
+        "type": "object",
+        "required": [
+          "version",
+          "instanceId",
+          "smtpHost",
+          "smtpPort",
+          "httpPort",
+          "managedBy",
+          "dataDirectory",
+          "maxMessageBytes",
+          "startedAt",
+          "exposedToNetwork"
+        ],
+        "properties": {
+          "dataDirectory": {
+            "type": "string"
+          },
+          "exposedToNetwork": {
+            "type": "boolean",
+            "description": "True when the SMTP server accepts connections from other machines."
+          },
+          "httpPort": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "instanceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "managedBy": {
+            "$ref": "#/components/schemas/EngineOwner",
+            "description": "Who controls the engine's lifecycle."
+          },
+          "maxMessageBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "smtpHost": {
+            "type": "string"
+          },
+          "smtpPort": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "Timestamp": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "securitySchemes": {
+      "controlKey": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

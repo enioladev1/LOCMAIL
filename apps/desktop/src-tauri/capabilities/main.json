@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-window",
+  "description": "The bundled dashboard may call only the application's own commands, plus the read-only permission query the notification plugin makes when a page loads. No file system, shell or process access is granted, and remote origins (including the engine) get no IPC at all.",
+  "windows": ["main"],
+  "permissions": [
+    "allow-engine-connect",
+    "allow-engine-status",
+    "allow-engine-start",
+    "allow-engine-stop",
+    "allow-desktop-settings",
+    "allow-save-desktop-settings",
+    "allow-open-external",
+    "notification:allow-is-permission-granted"
+  ]
+}

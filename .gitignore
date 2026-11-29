@@ -1,0 +1,82 @@
+# Build output. `target/` is unanchored: running cargo with --manifest-path from
+# another directory skips the desktop's .cargo/config.toml and builds in place.
+target/
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+.vite/
+.pnpm-store/
+.eslintcache
+
+# Desktop build inputs and generated files
+apps/desktop/src-tauri/binaries/
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/icons/android/
+apps/desktop/src-tauri/icons/ios/
+
+# Packaged releases and installers
+*.dmg
+*.msi
+*.msix
+*.deb
+*.rpm
+*.AppImage
+*.tar.gz
+*.zip
+
+# Test, coverage and profiling output
+coverage/
+lcov.info
+*.profraw
+*.profdata
+test-results/
+playwright-report/
+
+# Never commit local data or captured mail. `.dev-data/` is for a development
+# data directory; the rest are files the engine creates.
+.dev-data/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.eml
+engine.lock
+engine.json
+*.log
+
+# Never commit secrets: engine keys, environment files, signing material
+control-key
+secrets.key
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p8
+*.p12
+*.pfx
+*.cer
+*.crt
+*.jks
+*.keystore
+*.mobileprovision
+*-release-key
+
+# Editors and operating systems
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+*.rej
+*.tmp
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
