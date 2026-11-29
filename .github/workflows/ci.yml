@@ -191,12 +191,12 @@ jobs:
       - name: Engine crates
         run: cargo deny check
       - name: Desktop crates (licences, bans, sources)
-        run: cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check --config deny.toml bans licenses sources
+        run: cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml --config deny.toml check bans licenses sources
       # Tauri's Linux stack depends on GTK 3 bindings that carry "unmaintained"
       # notices, so these are reported for triage without blocking.
       - name: Desktop crates (advisories)
         continue-on-error: true
-        run: cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check --config deny.toml advisories
+        run: cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml --config deny.toml check advisories
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: apps/dashboard/package.json

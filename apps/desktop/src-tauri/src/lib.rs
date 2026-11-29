@@ -86,11 +86,11 @@ pub fn run() -> ExitCode {
         }
     };
     app.run(|app, event| match event {
-        RunEvent::ExitRequested { api, .. } => {
-            if !app.state::<Quitting>().ready.load(Ordering::Acquire) {
-                api.prevent_exit();
-                request_quit(app.clone());
-            }
+        RunEvent::ExitRequested { api, .. }
+            if !app.state::<Quitting>().ready.load(Ordering::Acquire) =>
+        {
+            api.prevent_exit();
+            request_quit(app.clone());
         }
         #[cfg(target_os = "macos")]
         RunEvent::Reopen { .. } => show_dashboard(app),
