@@ -78,9 +78,18 @@ jobs:
 
   desktop:
     needs: dashboard
+    # One download per system.
     strategy:
       matrix:
-        os: [macos-latest, macos-15-intel, ubuntu-22.04, windows-latest]
+        include:
+          - os: macos-latest
+            bundle: dmg
+          - os: macos-15-intel
+            bundle: dmg
+          - os: ubuntu-22.04
+            bundle: appimage
+          - os: windows-latest
+            bundle: nsis
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -101,17 +110,28 @@ jobs:
       - run: rustup show
       - run: pnpm --dir apps/dashboard install --frozen-lockfile
       - run: pnpm --dir apps/desktop install --frozen-lockfile
-      - run: pnpm --dir apps/desktop build
-      - name: Collect installable bundles
+      - name: Build the app
+        shell: bash
+        env:
+          BUNDLE: ${{ matrix.bundle }}
+        run: pnpm --dir apps/desktop build --bundles "$BUNDLE"
+      - name: Collect the app
         shell: bash
         run: |
           mkdir -p assets
-          find target/desktop/release/bundle -type f \
-            \( -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \
-            -o -name '*.msi' -o -name '*-setup.exe' \) -print0 |
+          # Only our own files: the AppImage build leaves its tools in this folder.
+          find target/desktop/release/bundle -type f -name 'LOC MAIL*' \
+            \( -name '*.dmg' -o -name '*.AppImage' -o -name '*-setup.exe' \) -print0 |
             while IFS= read -r -d '' file; do
               # GitHub rewrites spaces in asset names, which would break checksums.
               name=$(basename "$file" | tr ' ' '-')
+              # Name each download after the computer it is for.
+              case "$name" in
+              *_aarch64.dmg) name=${name%_aarch64.dmg}_Apple-Silicon.dmg ;;
+              *_x64.dmg) name=${name%_x64.dmg}_Intel.dmg ;;
+              *_x64-setup.exe) name=${name%_x64-setup.exe}_Windows-setup.exe ;;
+              *_amd64.AppImage) name=${name%_amd64.AppImage}_Linux.AppImage ;;
+              esac
               cp "$file" "assets/$name"
             done
           ls -l assets

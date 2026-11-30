@@ -85,8 +85,15 @@ Windows (PowerShell):
 irm https://github.com/enioladev1/LOCMAIL/releases/latest/download/install.ps1 | iex
 ```
 
-For the desktop app, download the installer for your system from the
-[releases page](https://github.com/enioladev1/LOCMAIL/releases).
+For the desktop app, download the file for your computer from the
+[releases page](https://github.com/enioladev1/LOCMAIL/releases/latest):
+
+| Computer               | File ending in      |
+| ---------------------- | ------------------- |
+| Mac with Apple silicon | `Apple-Silicon.dmg` |
+| Mac with Intel         | `Intel.dmg`         |
+| Windows                | `Windows-setup.exe` |
+| Linux                  | `Linux.AppImage`    |
 
 ## Quick start (from source)
 
