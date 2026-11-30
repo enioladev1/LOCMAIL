@@ -1,3 +1,5 @@
+<img src="apps/dashboard/public/favicon.svg" width="72" alt="LOC MAIL logo">
+
 # LOC MAIL
 
 **Capture the email your applications send, without delivering it.**

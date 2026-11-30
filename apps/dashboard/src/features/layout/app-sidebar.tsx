@@ -3,13 +3,13 @@ import {
   DashboardSquare01Icon,
   Folder01Icon,
   HardDriveIcon,
-  Mail01Icon,
   MailOpen01Icon,
   Settings01Icon,
 } from "@hugeicons/core-free-icons"
 import { Link, useLocation } from "react-router"
 
 import { CopyButton } from "@/components/copy-button"
+import { Logo } from "@/components/logo"
 import {
   Sidebar,
   SidebarContent,
@@ -60,9 +60,8 @@ export function AppSidebar({ status }: { status: StreamStatus }) {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link to="/" onClick={() => setOpenMobile(false)}>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                  <HugeiconsIcon icon={Mail01Icon} strokeWidth={2} className="size-4" />
-                </span>
+                {/* The button shrinks icons to 16px; the logo keeps its size. */}
+                <Logo className="size-8!" />
                 <span className="flex flex-col leading-tight">
                   <span className="text-sm font-semibold tracking-tight">LOC MAIL</span>
                   <span className="text-[0.625rem] text-muted-foreground">
