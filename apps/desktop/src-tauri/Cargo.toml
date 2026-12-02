@@ -1,5 +1,6 @@
 [package]
 name = "locmail-desktop"
+# A placeholder for local builds: a release takes its version from the tag.
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
