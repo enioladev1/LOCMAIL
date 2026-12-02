@@ -136,3 +136,38 @@
     @apply font-sans;
   }
 }
+
+/*
+ * Safari before 16.2, which is what macOS 12 and older give the desktop app,
+ * cannot mix colours. Tailwind then falls back to the solid colour, so a red
+ * button with red text on a light red tint became red on red. These restore the
+ * tints. The class names must match those in the Button, Badge and
+ * DropdownMenu components.
+ */
+@supports not (color: color-mix(in lab, red, red)) {
+  :root {
+    --destructive-tint: oklch(0.577 0.245 27.325 / 10%);
+    --destructive-tint-hover: oklch(0.577 0.245 27.325 / 20%);
+  }
+
+  .dark {
+    --destructive-tint: oklch(0.704 0.191 22.216 / 20%);
+    --destructive-tint-hover: oklch(0.704 0.191 22.216 / 30%);
+  }
+
+  [class~="bg-destructive/10"],
+  [class~="dark:bg-destructive/20"] {
+    background-color: var(--destructive-tint);
+  }
+
+  [class~="hover:bg-destructive/20"]:hover,
+  [class~="dark:hover:bg-destructive/30"]:hover,
+  [class~="[a]:hover:bg-destructive/20"]:hover {
+    background-color: var(--destructive-tint-hover);
+  }
+
+  [class~="data-[variant=destructive]:focus:bg-destructive/10"]:focus,
+  [class~="dark:data-[variant=destructive]:focus:bg-destructive/20"]:focus {
+    background-color: var(--destructive-tint);
+  }
+}

@@ -167,3 +167,17 @@ pub(crate) fn request_quit<R: Runtime>(app: AppHandle<R>) {
         app.exit(0);
     });
 }
+
+#[cfg(test)]
+mod tests {
+    /// Freezing `Object.prototype` makes libraries that set `toString` or
+    /// `valueOf` on their own objects fail while loading. The chart library did,
+    /// which broke the dashboard's home page.
+    #[test]
+    #[allow(clippy::unwrap_used)]
+    fn the_page_may_extend_built_in_objects() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert!(config["app"]["security"].get("freezePrototype").is_none());
+    }
+}
